@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EDGAR Signal Terminal v3</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Fira+Code:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+/* ─────────────────────────────────────────────────────────────────────────
+   EDGAR SIGNAL TERMINAL v3  ·  Amber-on-dark financial aesthetic
+   Three-panel layout: Q1 Score | Q2 Execution | Q3 Strategy
+───────────────────────────────────────────────────────────────────────── */
+:root {
+  --ink:     #08090b;
+  --bg1:     #0e1014;
+  --bg2:     #141720;
+  --bg3:     #1a1e2a;
+  --bg4:     #202535;
+  --ln:      #1e2535;
+  --ln2:     #28304a;
+
+  /* Amber — primary accent (financial terminal) */
+  --am:      #e8a020;
+  --am2:     #c07810;
+  --am3:     #3a2500;
+  --am4:     #221600;
+
+  /* Green — positive */
+  --gn:      #22c97a;
+  --gn2:     #0a5530;
+  --gn3:     #052a18;
+
+  /* Red — negative */
+  --rd:      #e83050;
+  --rd2:     #5a0018;
+  --rd3:     #2a000c;
+
+  /* Blue — informational */
+  --bl:      #3a9aee;
+  --bl2:     #0a2a50;
+  --bl3:     #051528;
+
+  /* Text */
+  --t0:      #e8eaf0;
+  --t1:      #9aa0b4;
+  --t2:      #505870;
+  --t3:      #2e3450;
+
+  --mono:    'Fira Code', monospace;
+  --sans:    'Space Grotesk', sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+
+body {
+  background: var(--ink);
+  color: var(--t0);
+  font-family: var(--sans);
+  font-size: 12.5px;
+  line-height: 1.55;
+  overflow: hidden;
+  height: 100vh;
+}
+
+/* Grid: topbar + sidebar + main */
+.root {
+  display: grid;
+  grid-template-rows: 44px 1fr;
+  grid-template-columns: 240px 1fr;
+  height: 100vh;
+}
+
+/* ── TOPBAR ─────────────────────────────────────────────────────────────── */
+.topbar {
+  grid-column: 1/-1;
+  background: var(--bg1);
+  border-bottom: 1px solid var(--ln);
+  display: flex;
+  align-items: center;
+  padding: 0 18px;
+  gap: 16px;
+}
+
+.t-logo {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--am);
+  letter-spacing: .12em;
+}
+
+.t-tag {
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--t2);
+  letter-spacing: .1em;
+}
+
+.t-pipe { color: var(--t3); }
+
+.t-badge {
+  font-family: var(--mono);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  padding: 2px 7px;
+  border-radius: 2px;
+  background: var(--am3);
+  color: var(--am);
+  border: 1px solid var(--am2);
+}
+
+.t-sep { flex: 1; }
+
+.t-pulse {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--gn);
+  box-shadow: 0 0 7px var(--gn);
+  animation: pulse 2.5s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%,100% { opacity:1; box-shadow: 0 0 7px var(--gn); }
+  50%      { opacity:.25; box-shadow: none; }
+}
+
+.t-clock {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--t2);
+  letter-spacing: .06em;
+}
+
+/* ── SIDEBAR ─────────────────────────────────────────────────────────────── */
+.sidebar {
+  background: var(--bg1);
+  border-right: 1px solid var(--ln);
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+.sidebar::-webkit-scrollbar { width: 3px; }
+.sidebar::-webkit-scrollbar-thumb { background: var(--ln2); }
+
+.sb-blk {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--ln);
+}
+
+.sb-hd {
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--t2);
+  margin-bottom: 8px;
+}
+
+/* Stat cards */
+.stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+}
+.stat {
+  background: var(--bg2);
+  border: 1px solid var(--ln);
+  border-radius: 3px;
+  padding: 7px 8px;
+}
+.stat-n {
+  font-family: var(--sans);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--am);
+  line-height: 1;
+}
+.stat-n.gn { color: var(--gn); }
+.stat-n.bl { color: var(--bl); }
+.stat-n.rd { color: var(--rd); }
+.stat-l {
+  font-family: var(--mono);
+  font-size: 7.5px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--t2);
+  margin-top: 2px;
+}
+
+/* Form controls */
+.fld { margin-bottom: 9px; }
+.fld label {
+  display: block;
+  font-family: var(--mono);
+  font-size: 8.5px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--t2);
+  margin-bottom: 3px;
+}
+.fld select {
+  width: 100%;
+  background: var(--bg3);
+  border: 1px solid var(--ln2);
+  color: var(--t0);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  padding: 5px 7px;
+  border-radius: 2px;
+  appearance: none;
+  cursor: pointer;
+}
+.fld select:focus { outline: 1px solid var(--am); }
+.fld input[type=range] {
+  width: 100%;
+  accent-color: var(--am);
+  height: 14px;
+}
+.fld-row {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--mono);
+  font-size: 9px;
+  color: var(--t2);
+  margin-top: 2px;
+}
+.fld-row span { color: var(--am); font-weight: 700; }
+
+/* Run button */
+.btn-run {
+  width: 100%;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  padding: 8px;
+  border-radius: 2px;
+  border: none;
+  cursor: pointer;
+  background: var(--am);
+  color: #000;
+  margin-top: 6px;
+  transition: background .1s;
+}
+.btn-run:hover  { background: #ffc030; }
+.btn-run:active { transform: scale(.97); }
+
+.btn-sm {
+  font-family: var(--mono);
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  padding: 4px 9px;
+  border-radius: 2px;
+  border: 1px solid var(--ln2);
+  background: transparent;
+  color: var(--t1);
+  cursor: pointer;
+  transition: all .1s;
+}
+.btn-sm:hover    { border-color: var(--am); color: var(--am); }
+.btn-sm.a        { border-color: var(--am2); color: var(--am); background: var(--am3); }
+
+/* Layer legend */
+.layer-legend { display: flex; flex-direction: column; gap: 7px; }
+.ll-row { display: flex; align-items: flex-start; gap: 7px; }
+.ll-q {
+  font-family: var(--mono);
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--am);
+  min-width: 22px;
+  padding-top: 1px;
+}
+.ll-text { font-size: 10px; color: var(--t1); line-height: 1.45; }
+
+/* ── MAIN CONTENT ─────────────────────────────────────────────────────────── */
+.main {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--ink);
+}
+
+/* Toolbar */
+.toolbar {
+  background: var(--bg1);
+  border-bottom: 1px solid var(--ln);
+  padding: 7px 16px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+}
+.tb-status {
+  flex: 1;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  color: var(--t2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tb-status .ok   { color: var(--gn); }
+.tb-status .warn { color: var(--am); }
+.tb-status .err  { color: var(--rd); }
+
+/* Three-layer column header */
+.col-header {
+  display: grid;
+  grid-template-columns: 80px 48px 110px 90px 110px 115px 1fr 24px;
+  padding: 5px 16px;
+  background: var(--bg2);
+  border-bottom: 1px solid var(--ln);
+  position: sticky; top: 0; z-index: 20;
+  gap: 6px;
+}
+.ch { font-family: var(--mono); font-size: 7.5px; letter-spacing: .14em;
+      text-transform: uppercase; color: var(--t3); white-space: nowrap; }
+.ch.am { color: var(--am2); }
+.ch.gn { color: var(--gn2); }
+.ch.bl { color: var(--bl2); }
+.ch.sort { cursor: pointer; user-select: none; }
+.ch.sort:hover { color: var(--am); }
+.ch.active     { color: var(--am) !important; }
+
+/* Q-labels on header */
+.q-sep {
+  font-family: var(--mono);
+  font-size: 7px;
+  color: var(--t3);
+  letter-spacing: .06em;
+  padding: 0 4px;
+  border-left: 1px solid var(--ln2);
+  margin-left: 2px;
+}
+
+/* ── Signal list ─────────────────────────────────────────────────────────── */
+.list { flex: 1; overflow-y: auto; overflow-x: hidden; }
+.list::-webkit-scrollbar { width: 4px; }
+.list::-webkit-scrollbar-thumb { background: var(--ln2); border-radius: 2px; }
+
+/* Signal card */
+.card {
+  border-bottom: 1px solid var(--ln);
+  cursor: pointer;
+  transition: background .08s;
+  animation: fadeIn .25s ease both;
+}
+.card:hover { background: var(--bg2); }
+.card.open  { background: var(--bg2); border-color: var(--am3); }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* Row */
+.card-row {
+  display: grid;
+  grid-template-columns: 80px 48px 110px 90px 110px 115px 1fr 24px;
+  align-items: center;
+  padding: 8px 16px;
+  gap: 6px;
+}
+
+/* Q1 columns */
+.badge {
+  font-family: var(--mono);
+  font-size: 7.5px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  padding: 2px 5px;
+  border-radius: 2px;
+  text-align: center;
+  white-space: nowrap;
+}
+.b-STRONG { background:var(--gn3); color:var(--gn); border:1px solid var(--gn2); }
+.b-BUY    { background:var(--bl2); color:var(--bl); border:1px solid #1a3560; }
+.b-WATCH  { background:var(--am4); color:var(--am); border:1px solid var(--am3); }
+.b-WEAK   { background:transparent; color:var(--t3); border:1px solid var(--ln); }
+
+.score-big {
+  font-family: var(--sans);
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--t0);
+}
+.score-big.gn { color: var(--gn); }
+.score-big.bl { color: var(--bl); }
+.score-big.am { color: var(--am); }
+
+.ticker-big {
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
+  letter-spacing: .04em;
+}
+.company-sm {
+  font-size: 9px;
+  color: var(--t2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 104px;
+  margin-top: 1px;
+}
+
+/* Opp pill */
+.opp {
+  font-family: var(--mono);
+  font-size: 7.5px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 10px;
+  white-space: nowrap;
+  letter-spacing: .06em;
+}
+.o-FIRST   { background: var(--gn3); color: var(--gn); border: 1px solid var(--gn2); }
+.o-RARE    { background: var(--bl2); color: var(--bl); border: 1px solid #1a3560; }
+.o-OCC     { background: var(--bg3); color: var(--t2); border: 1px solid var(--ln2); }
+.o-ROUTINE { background: var(--bg2); color: var(--t3); border: 1px solid var(--ln); }
+.o-UNK     { background: var(--bg2); color: var(--t3); border: 1px solid var(--ln); }
+
+/* Execution readiness pill */
+.ready {
+  font-family: var(--mono);
+  font-size: 7.5px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 2px;
+  white-space: nowrap;
+  letter-spacing: .06em;
+}
+.r-gn  { background:var(--gn3); color:var(--gn); }
+.r-am  { background:var(--am4); color:var(--am); }
+.r-bl  { background:var(--bl2); color:var(--bl); }
+.r-rd  { background:var(--rd3); color:var(--rd); }
+.r-dim { background:var(--bg3); color:var(--t2); }
+
+/* Strategy cell */
+.strat-cell {
+  font-family: var(--mono);
+  font-size: 8.5px;
+  color: var(--t1);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.strat-cell.highlight { color: var(--am); font-weight: 700; }
+
+.chevron {
+  font-size: 9px;
+  color: var(--t3);
+  text-align: center;
+  transition: transform .15s;
+}
+.card.open .chevron { transform: rotate(90deg); color: var(--am); }
+
+/* ── EXPANDED DETAIL ─────────────────────────────────────────────────────── */
+.detail {
+  display: none;
+  padding: 0 16px 16px;
+  background: var(--bg2);
+  border-top: 1px solid var(--ln);
+}
+.card.open .detail { display: block; }
+
+/* Three-panel detail layout */
+.detail-panels {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 10px;
+  padding-top: 14px;
+  margin-bottom: 12px;
+}
+
+.panel {
+  background: var(--bg3);
+  border: 1px solid var(--ln);
+  border-radius: 3px;
+  padding: 12px;
+}
+.panel-hd {
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  margin-bottom: 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--ln);
+}
+.panel-hd.q1 { color: var(--am); }
+.panel-hd.q2 { color: var(--gn); }
+.panel-hd.q3 { color: var(--bl); }
+
+/* Score bars */
+.bars { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
+.bar-row {
+  display: grid;
+  grid-template-columns: 88px 1fr 34px;
+  align-items: center;
+  gap: 6px;
+}
+.bar-lbl { font-family: var(--mono); font-size: 8.5px; color: var(--t2); }
+.bar-trk {
+  height: 3px;
+  background: var(--ln2);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.bar-fill { height: 100%; border-radius: 2px; background: var(--am); transition: width .5s; }
+.bar-fill.gn  { background: var(--gn); }
+.bar-fill.bl  { background: var(--bl); }
+.bar-fill.rd  { background: var(--rd); }
+.bar-num { font-family: var(--mono); font-size: 9px; font-weight: 700; color: var(--t1); text-align: right; }
+
+/* Execution badges */
+.exec-badges { display: flex; flex-direction: column; gap: 6px; }
+.exec-badge-row { display: flex; flex-direction: column; gap: 3px; }
+.exec-badge-hd { font-family: var(--mono); font-size: 8px; color: var(--t2); letter-spacing: .08em; }
+.exec-pill-row { display: flex; flex-wrap: wrap; gap: 4px; }
+.xbadge {
+  font-family: var(--mono);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  padding: 2px 7px;
+  border-radius: 2px;
+  cursor: help;
+}
+.xb-gn  { background:var(--gn3); color:var(--gn); }
+.xb-am  { background:var(--am4); color:var(--am); }
+.xb-rd  { background:var(--rd3); color:var(--rd); }
+.xb-bl  { background:var(--bl2); color:var(--bl); }
+.xb-dim { background:var(--bg4); color:var(--t2); }
+
+/* Strategy detail */
+.strat-rows { display: flex; flex-direction: column; gap: 4px; }
+.strat-dr {
+  display: grid;
+  grid-template-columns: 76px 1fr;
+  gap: 4px;
+  font-size: 10px;
+}
+.strat-k { font-family: var(--mono); color: var(--t2); font-size: 9px; }
+.strat-v { color: var(--t0); }
+.strat-v.hi { color: var(--am); font-weight: 600; }
+.strat-v.gn { color: var(--gn); }
+
+/* Insider detail grid */
+.ins-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+  margin-bottom: 12px;
+  padding-top: 12px;
+}
+.ig-item {}
+.ig-k { font-family: var(--mono); font-size: 8px; letter-spacing: .1em; text-transform: uppercase; color: var(--t2); margin-bottom: 2px; }
+.ig-v { font-size: 10.5px; color: var(--t0); }
+.ig-v.gn { color: var(--gn); font-weight: 700; }
+
+/* Notes */
+.notes { display: flex; flex-direction: column; gap: 6px; }
+.note {
+  border-left: 2px solid;
+  padding: 8px 10px;
+  border-radius: 0 3px 3px 0;
+  font-size: 10px;
+  line-height: 1.5;
+}
+.n-title { font-weight: 700; margin-bottom: 2px; }
+.n-GREEN { border-color:var(--gn); background:rgba(34,201,122,.05); }
+.n-GREEN .n-title { color:var(--gn); }
+.n-AMBER { border-color:var(--am); background:rgba(232,160,32,.05); }
+.n-AMBER .n-title { color:var(--am); }
+.n-RED   { border-color:var(--rd); background:rgba(232,48,80,.05); }
+.n-RED   .n-title { color:var(--rd); }
+.n-BLUE  { border-color:var(--bl); background:rgba(58,154,238,.05); }
+.n-BLUE  .n-title { color:var(--bl); }
+
+.action-row { display: flex; gap: 7px; margin-top: 12px; }
+
+/* Empty / loading */
+.empty, .loading {
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; height: 100%;
+  color: var(--t2); gap: 10px; padding: 40px; text-align: center;
+}
+.empty-title { font-family: var(--sans); font-size: 14px; color: var(--t3); font-weight: 600; }
+.empty-code {
+  font-family: var(--mono); font-size: 9.5px; color: var(--gn);
+  background: var(--bg2); border: 1px solid var(--ln2);
+  padding: 10px 16px; border-radius: 3px; line-height: 2;
+}
+.spin {
+  width: 16px; height: 16px;
+  border: 2px solid var(--ln2);
+  border-top-color: var(--am);
+  border-radius: 50%;
+  animation: spin .5s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Footer */
+.footer {
+  font-family: var(--mono);
+  font-size: 8px;
+  color: var(--t3);
+  padding: 6px 16px;
+  border-top: 1px solid var(--ln);
+  background: var(--bg1);
+  flex-shrink: 0;
+  letter-spacing: .04em;
+}
+</style>
+</head>
+<body>
+<div class="root">
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="t-logo">EDGAR / FORM 4</div>
+    <div class="t-pipe">|</div>
+    <div class="t-tag">SIGNAL TERMINAL</div>
+    <div class="t-badge">V3</div>
+    <div class="t-pipe">|</div>
+    <div class="t-tag">Q1: SCORE · Q2: EXECUTION · Q3: STRATEGY</div>
+    <div class="t-sep"></div>
+    <div class="t-pulse"></div>
+    <div class="t-clock" id="clock">--:--:-- UTC</div>
+  </header>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+
+    <div class="sb-blk">
+      <div class="sb-hd">Live Stats</div>
+      <div class="stats">
+        <div class="stat"><div class="stat-n"     id="s-total">—</div><div class="stat-l">Signals</div></div>
+        <div class="stat"><div class="stat-n gn"  id="s-strong">—</div><div class="stat-l">Strong Buy</div></div>
+        <div class="stat"><div class="stat-n"     id="s-first">—</div><div class="stat-l">First Buyers</div></div>
+        <div class="stat"><div class="stat-n gn"  id="s-enter">—</div><div class="stat-l">Enter Now</div></div>
+        <div class="stat"><div class="stat-n bl"  id="s-ready">—</div><div class="stat-l">Ready</div></div>
+        <div class="stat"><div class="stat-n rd"  id="s-block">—</div><div class="stat-l">Blocked</div></div>
+      </div>
+    </div>
+
+    <div class="sb-blk">
+      <div class="sb-hd">Q1 · Signal Filter</div>
+      <div class="fld">
+        <label>Min score <span id="sval" style="color:var(--am);float:right">60</span></label>
+        <input type="range" id="f-score" min="0" max="245" value="60" step="5"
+               oninput="document.getElementById('sval').textContent=this.value">
+      </div>
+      <div class="fld">
+        <label>Label</label>
+        <select id="f-label">
+          <option value="ALL">All signals</option>
+          <option value="STRONG BUY">Strong Buy only</option>
+          <option value="BUY">Buy+</option>
+          <option value="WATCH">Watch+</option>
+        </select>
+      </div>
+      <div class="fld">
+        <label>Buyer type</label>
+        <select id="f-opp">
+          <option value="ALL">All buyers</option>
+          <option value="FIRST">First-time only</option>
+          <option value="RARE">First + Rare</option>
+          <option value="NO_ROUTINE">Excl. routine</option>
+        </select>
+      </div>
+      <div class="fld">
+        <label>Min transaction $</label>
+        <select id="f-val">
+          <option value="0">Any</option>
+          <option value="25000">$25K+</option>
+          <option value="100000" selected>$100K+</option>
+          <option value="500000">$500K+</option>
+          <option value="1000000">$1M+</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="sb-blk">
+      <div class="sb-hd">Q2 · Execution Filter</div>
+      <div class="fld">
+        <label>Readiness</label>
+        <select id="f-ready">
+          <option value="ALL">All readiness</option>
+          <option value="ENTER">Enter Now only</option>
+          <option value="READY">Ready+ (excl. blocked)</option>
+          <option value="NO_BLOCK">Exclude blocked</option>
+          <option value="NO_DAY0">Exclude Day-0</option>
+        </select>
+      </div>
+      <div class="fld">
+        <label>Tradability</label>
+        <select id="f-trade">
+          <option value="ALL">All</option>
+          <option value="TRADEABLE">Tradeable only</option>
+        </select>
+      </div>
+      <button class="btn-run" onclick="loadData()">▶ FETCH SIGNALS</button>
+    </div>
+
+    <div class="sb-blk">
+      <div class="sb-hd">Three-Layer Architecture</div>
+      <div class="layer-legend">
+        <div class="ll-row">
+          <div class="ll-q">Q1</div>
+          <div class="ll-text"><strong style="color:var(--am)">Signal Score</strong><br>Is this a real insider signal?<br><span style="color:var(--t2);font-size:9px">rank, conviction, cluster, opportunistic, reversal</span></div>
+        </div>
+        <div class="ll-row">
+          <div class="ll-q" style="color:var(--gn)">Q2</div>
+          <div class="ll-text"><strong style="color:var(--gn)">Execution Readiness</strong><br>Is it actionable today?<br><span style="color:var(--t2);font-size:9px">timing, drift, tradability, options chain</span></div>
+        </div>
+        <div class="ll-row">
+          <div class="ll-q" style="color:var(--bl)">Q3</div>
+          <div class="ll-text"><strong style="color:var(--bl)">Options Strategy</strong><br>What is the best structure?<br><span style="color:var(--t2);font-size:9px">structure, delta, expiry, sizing, entry/exit</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sb-blk" style="border-bottom:none">
+      <div class="sb-hd">V3 Thresholds</div>
+      <div style="display:flex;flex-direction:column;gap:4px">
+        <div style="display:flex;justify-content:space-between;font-size:10px">
+          <span style="color:var(--gn);font-weight:700">STRONG BUY</span><span style="color:var(--t2);font-family:var(--mono)">≥ 160</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:10px">
+          <span style="color:var(--bl);font-weight:700">BUY</span><span style="color:var(--t2);font-family:var(--mono)">100–159</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:10px">
+          <span style="color:var(--am);font-weight:700">WATCH</span><span style="color:var(--t2);font-family:var(--mono)">60–99</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- Toolbar -->
+    <div class="toolbar">
+      <div class="tb-status" id="tb-status">Press Fetch Signals or drop signals_v3.json here</div>
+      <button class="btn-sm sort-btn" id="sb-score"  onclick="sortBy('score')">Score</button>
+      <button class="btn-sm sort-btn" id="sb-value"  onclick="sortBy('value')">Value</button>
+      <button class="btn-sm sort-btn" id="sb-opp"    onclick="sortBy('opp')">Buyer Type</button>
+      <button class="btn-sm sort-btn a" id="sb-ready" onclick="sortBy('ready')">Readiness</button>
+    </div>
+
+    <!-- Column header -->
+    <div class="col-header">
+      <div class="ch am">Q1 Label</div>
+      <div class="ch am sort active" id="ch-score" onclick="sortBy('score')">Score</div>
+      <div class="ch">Q1 Ticker / Co.</div>
+      <div class="ch sort" id="ch-opp" onclick="sortBy('opp')">Q1 Buyer Type</div>
+      <div class="ch sort" id="ch-ready" onclick="sortBy('ready')">Q2 Readiness</div>
+      <div class="ch gn">Q2 Timing · Drift</div>
+      <div class="ch bl">Q3 Strategy</div>
+      <div class="ch"></div>
+    </div>
+
+    <!-- Signal list -->
+    <div class="list" id="list">
+      <div class="empty">
+        <div class="empty-title">No signals loaded</div>
+        <div class="empty-code">
+          python run_v3.py --dry-run --output signals_v3.json<br>
+          python -m http.server 8000<br>
+          open localhost:8000/dashboard_v3.html
+        </div>
+        <div style="font-size:9.5px;color:var(--t2);max-width:340px">
+          signals_v3.json auto-loads on page open.<br>
+          Press Fetch Signals to pull live EDGAR index.
+        </div>
+      </div>
+    </div>
+
+    <div class="footer">
+      FOR INFORMATIONAL PURPOSES ONLY — NOT FINANCIAL ADVICE ·
+      Options trading involves substantial risk of loss ·
+      SEC EDGAR Form 4 data is public information
+    </div>
+  </main>
+</div>
+
+<script>
+// ── State ─────────────────────────────────────────────────────────────────────
+let allSignals = [];
+let sortKey    = 'ready';
+let srcLabel   = '';
+
+// ── Clock ─────────────────────────────────────────────────────────────────────
+setInterval(() => {
+  const n = new Date();
+  document.getElementById('clock').textContent =
+    [n.getUTCHours(), n.getUTCMinutes(), n.getUTCSeconds()]
+      .map(x => x.toString().padStart(2,'0')).join(':') + ' UTC';
+}, 1000);
+
+// ── Filter listeners ──────────────────────────────────────────────────────────
+['f-label','f-opp','f-val','f-ready','f-trade'].forEach(id => {
+  document.getElementById(id)?.addEventListener('change', applyFilters);
+});
+document.getElementById('f-score')?.addEventListener('input', applyFilters);
+
+// ── Load ──────────────────────────────────────────────────────────────────────
+async function loadData() {
+  setLoading();
+  const j = await tryJSON('signals_v3.json') || await tryJSON('signals.json');
+  if (j) {
+    allSignals = j;
+    srcLabel = `<span class="ok">✓ ${j.length} signals from signals_v3.json</span>`;
+    applyFilters(); return;
+  }
+  const live = await tryEDGAR();
+  if (live) {
+    allSignals = live;
+    srcLabel = `<span class="warn">⚠ Live EDGAR index (${live.length} filings) — run scraper for full scores</span>`;
+    applyFilters(); return;
+  }
+  allSignals = demo();
+  srcLabel = `<span class="warn">Demo data — run: python run_v3.py --dry-run --output signals_v3.json</span>`;
+  applyFilters();
+}
+
+async function tryJSON(f) {
+  try {
+    const r = await fetch(f, { cache:'no-store' });
+    if (!r.ok) return null;
+    const d = await r.json();
+    return Array.isArray(d) && d.length ? d : null;
+  } catch { return null; }
+}
+
+async function tryEDGAR() {
+  try {
+    const since = new Date(Date.now()-7*86400_000).toISOString().slice(0,10);
+    const r = await fetch(
+      `https://efts.sec.gov/LATEST/search-index?q=%22%22&forms=4&dateRange=custom&startdt=${since}`,
+      { headers:{ Accept:'application/json' } }
+    );
+    if (!r.ok) return null;
+    const data = await r.json();
+    const hits = data?.hits?.hits || [];
+    return hits.length ? hits.map(edgarHit) : null;
+  } catch { return null; }
+}
+
+function edgarHit(h) {
+  const s = h._source || {};
+  return {
+    ticker:'—', company: s.entity_name||'Unknown',
+    signal_label:'PENDING', signal_score:0, score_breakdown:{},
+    insider:'—', title:'—', transaction_value:0, shares:0, price:0,
+    period:s.period_of_report||'', filed_at:s.file_date||'',
+    opportunistic_label:'UNKNOWN', cluster_size:1, prior_buy_count:-1,
+    execution:{ readiness:'VERIFY', readiness_color:'dim',
+                timing:{label:'—',color:'dim',note:''},
+                drift:{label:'—',color:'dim',note:''},
+                tradability:[{id:'NODATA',label:'NO MARKET DATA',color:'dim',note:''}],
+                options_chain:[{id:'NOOPTDATA',label:'NO OPTIONS DATA',color:'dim',note:''}] },
+    strategy:{ structure:'Run scraper for analysis', primary:'python run_v3.py --output signals_v3.json',
+               delta:'—', expiry:'—', sizing:'—', entry_note:'—', exit_note:'—' },
+    analyst_notes:[],
+  };
+}
+
+// ── Filter + sort ─────────────────────────────────────────────────────────────
+function applyFilters() {
+  const minScore = parseInt(document.getElementById('f-score').value);
+  const label    = document.getElementById('f-label').value;
+  const opp      = document.getElementById('f-opp').value;
+  const minVal   = parseInt(document.getElementById('f-val').value);
+  const ready    = document.getElementById('f-ready').value;
+  const trade    = document.getElementById('f-trade').value;
+
+  const order = ['STRONG BUY','BUY','WATCH','WEAK'];
+
+  let f = allSignals.filter(s => {
+    if ((s.signal_score||0) < minScore) return false;
+    if ((s.transaction_value||0) < minVal) return false;
+    if (label !== 'ALL') {
+      if (order.indexOf(s.signal_label) > order.indexOf(label)) return false;
+    }
+    const ol = (s.opportunistic_label||'').toUpperCase();
+    if (opp === 'FIRST'      && ol !== 'FIRST BUYER') return false;
+    if (opp === 'RARE'       && !['FIRST BUYER','RARE BUYER'].includes(ol)) return false;
+    if (opp === 'NO_ROUTINE' && ol === 'ROUTINE') return false;
+
+    const rl = (s.execution?.readiness||'').toUpperCase();
+    if (ready === 'ENTER'    && rl !== 'ENTER NOW') return false;
+    if (ready === 'READY'    && !['ENTER NOW','READY','CAUTION'].includes(rl)) return false;
+    if (ready === 'NO_BLOCK' && rl === 'DO NOT ENTER') return false;
+    if (ready === 'NO_DAY0') {
+      const tl = (s.execution?.timing?.id||'').toUpperCase();
+      if (tl === 'DAY0WAIT') return false;
+    }
+    if (trade === 'TRADEABLE') {
+      const tb = s.execution?.tradability || [];
+      if (!tb.some(b => b.id === 'TRADEABLE')) return false;
+    }
+    return true;
+  });
+
+  f = doSort(f);
+  render(f);
+  stats(f);
+  const hidden = allSignals.length - f.length;
+  document.getElementById('tb-status').innerHTML =
+    srcLabel + (hidden ? `  <span style="color:var(--t3)">[${hidden} filtered]</span>` : '');
+}
+
+const OPP_O  = {'FIRST BUYER':0,'RARE BUYER':1,'OCCASIONAL':2,'ROUTINE':3,'UNKNOWN':4};
+const RDY_O  = {'ENTER NOW':0,'READY':1,'CAUTION':2,'VERIFY':3,'DO NOT ENTER':4,'UNKNOWN':5};
+
+function sortBy(key) {
+  sortKey = key;
+  document.querySelectorAll('.sort-btn').forEach(b => b.classList.remove('a'));
+  const map = {score:'sb-score',value:'sb-value',opp:'sb-opp',ready:'sb-ready'};
+  document.getElementById(map[key])?.classList.add('a');
+  document.querySelectorAll('.ch').forEach(c => c.classList.remove('active'));
+  const chmap = {score:'ch-score', opp:'ch-opp', ready:'ch-ready'};
+  document.getElementById(chmap[key])?.classList.add('active');
+  applyFilters();
+}
+
+function doSort(arr) {
+  return [...arr].sort((a,b) => {
+    if (sortKey === 'score') return (b.signal_score||0)-(a.signal_score||0);
+    if (sortKey === 'value') return (b.transaction_value||0)-(a.transaction_value||0);
+    if (sortKey === 'opp')   return (OPP_O[a.opportunistic_label]??9)-(OPP_O[b.opportunistic_label]??9)||(b.signal_score||0)-(a.signal_score||0);
+    if (sortKey === 'ready') {
+      const ar=RDY_O[a.execution?.readiness]??9, br=RDY_O[b.execution?.readiness]??9;
+      return ar-br||(b.signal_score||0)-(a.signal_score||0);
+    }
+    return 0;
+  });
+}
+
+// ── Render ────────────────────────────────────────────────────────────────────
+function render(signals) {
+  const el = document.getElementById('list');
+  if (!signals.length) {
+    el.innerHTML = `<div class="empty"><div class="empty-title">No signals match current filters</div><div style="font-size:10px;color:var(--t2);margin-top:6px">Lower score threshold or adjust execution filters</div></div>`;
+    return;
+  }
+  el.innerHTML = signals.map((s,i) => cardHTML(s,i)).join('');
+}
+
+function cardHTML(s, i) {
+  const lbl   = s.signal_label || 'WEAK';
+  const score = s.signal_score || 0;
+  const bCls  = lbl==='STRONG BUY'?'b-STRONG':lbl==='BUY'?'b-BUY':lbl==='WATCH'?'b-WATCH':'b-WEAK';
+  const sCls  = lbl==='STRONG BUY'?'gn':lbl==='BUY'?'bl':lbl==='WATCH'?'am':'';
+  const opp   = s.opportunistic_label||'UNKNOWN';
+  const oCls  = opp==='FIRST BUYER'?'o-FIRST':opp==='RARE BUYER'?'o-RARE':opp==='OCCASIONAL'?'o-OCC':opp==='ROUTINE'?'o-ROUTINE':'o-UNK';
+  const oTxt  = opp==='FIRST BUYER'?'⚡ FIRST':opp==='RARE BUYER'?'◈ RARE':opp;
+
+  const exec   = s.execution || {};
+  const rdy    = exec.readiness || '—';
+  const rCol   = exec.readiness_color || 'dim';
+  const rCls   = `r-${rCol}`;
+  const timing = exec.timing || {};
+  const drift  = exec.drift  || {};
+  const strat  = s.strategy  || {};
+
+  const tBadge = execBadge(timing);
+  const dBadge = execBadge(drift);
+  const stratTxt = strat.structure || 'PENDING';
+
+  // Expanded detail
+  const bd = s.score_breakdown || {};
+  const bars = [
+    {l:'Exec rank',   v:bd.rank||0,          max:100},
+    {l:'Conviction',  v:bd.conviction||0,    max:75},
+    {l:'Cluster',     v:bd.cluster||0,       max:40},
+    {l:'Opportunistic',v:bd.opportunistic||0,max:30, c:'gn'},
+    {l:'Reversal',    v:bd.reversal||0,       max:20},
+    {l:'Dir. bonus',  v:bd.dir_bonus||0,      max:8,  c:'bl'},
+    {l:'Filing lag',  v:bd.filing_lag||0,     max:3,  c:'bl'},
+    {l:'Plan penalty',v:bd.plan_penalty||0,   max:60, neg:true},
+    {l:'Routine pen.',v:bd.routine_pen||0,    max:10, neg:true},
+  ].map(b => {
+    const pct = Math.min(100, Math.abs(b.v)/b.max*100);
+    const fc  = b.neg ? 'rd' : (b.c||'');
+    return `<div class="bar-row">
+      <div class="bar-lbl">${b.l}</div>
+      <div class="bar-trk"><div class="bar-fill ${fc}" style="width:${pct}%"></div></div>
+      <div class="bar-num">${b.v>0?'+':''}${b.v}</div>
+    </div>`;
+  }).join('');
+
+  // Q2 execution badges
+  const allBadges = [
+    { hd:'Timing',    badges:[timing] },
+    { hd:'Drift',     badges:[drift] },
+    { hd:'Stock',     badges: exec.tradability||[] },
+    { hd:'Options',   badges: exec.options_chain||[] },
+  ].map(grp => {
+    const pills = grp.badges.map(b => {
+      const cc = b.color==='green'?'xb-gn':b.color==='amber'?'xb-am':b.color==='red'?'xb-rd':b.color==='blue'?'xb-bl':'xb-dim';
+      return `<span class="xbadge ${cc}" title="${escHtml(b.note||'')}">${b.label||'—'}</span>`;
+    }).join('');
+    return `<div class="exec-badge-row"><div class="exec-badge-hd">${grp.hd}</div><div class="exec-pill-row">${pills}</div></div>`;
+  }).join('');
+
+  // Q3 strategy rows
+  const stratRows = [
+    {k:'Structure', v: strat.structure||'—',  hi:true},
+    {k:'Primary',   v: strat.primary||'—'},
+    {k:'Delta',     v: strat.delta||'—'},
+    {k:'Expiry',    v: strat.expiry||'—'},
+    {k:'Sizing',    v: strat.sizing||'—',      gn:true},
+    {k:'Entry',     v: strat.entry_note||'—'},
+    {k:'Exit',      v: strat.exit_note||'—'},
+  ].map(r => `<div class="strat-dr">
+    <div class="strat-k">${r.k}</div>
+    <div class="strat-v ${r.hi?'hi':r.gn?'gn':''}">${r.v}</div>
+  </div>`).join('');
+
+  // Notes
+  const notesHTML = (s.analyst_notes||[]).map(n => `
+    <div class="note n-${n.type||'BLUE'}">
+      <div class="n-title">${n.title||''}</div>
+      <div>${n.body||''}</div>
+    </div>`).join('');
+
+  const val = s.transaction_value > 0 ? '$'+fmt(s.transaction_value) : '—';
+
+  return `
+<div class="card" id="c${i}">
+  <div class="card-row" onclick="tog(${i})">
+    <div><span class="badge ${bCls}">${lbl}</span></div>
+    <div><span class="score-big ${sCls}">${score}</span></div>
+    <div>
+      <div class="ticker-big">${s.ticker||'—'} <span style="font-size:10px;color:var(--t2);font-family:var(--sans);font-weight:400">${val}</span></div>
+      <div class="company-sm">${(s.company||'—').slice(0,26)}</div>
+    </div>
+    <div><span class="opp ${oCls}">${oTxt}</span></div>
+    <div><span class="ready ${rCls}">${rdy}</span></div>
+    <div style="display:flex;flex-direction:column;gap:2px">
+      ${tBadge}
+      ${dBadge}
+    </div>
+    <div class="strat-cell ${strat.structure&&strat.structure!=='PENDING'?'highlight':''}">${stratTxt}</div>
+    <div class="chevron">▶</div>
+  </div>
+
+  <div class="detail">
+    <div class="ins-grid">
+      <div class="ig-item"><div class="ig-k">Insider</div><div class="ig-v">${s.insider||'—'}</div></div>
+      <div class="ig-item"><div class="ig-k">Title</div><div class="ig-v">${s.title||'—'}</div></div>
+      <div class="ig-item"><div class="ig-k">Trade date</div><div class="ig-v">${s.period||'—'}</div></div>
+      <div class="ig-item"><div class="ig-k">Filed</div><div class="ig-v">${s.filed_at||'—'}</div></div>
+      <div class="ig-item"><div class="ig-k">Shares</div><div class="ig-v">${s.shares?fmt(s.shares):'—'}</div></div>
+      <div class="ig-item"><div class="ig-k">Price / share</div><div class="ig-v">${s.price?'$'+Number(s.price).toFixed(2):'—'}</div></div>
+      <div class="ig-item"><div class="ig-k">Prior buys (24mo)</div><div class="ig-v ${s.prior_buy_count===0?'gn':''}">${s.prior_buy_count>=0?s.prior_buy_count:'—'}</div></div>
+      <div class="ig-item"><div class="ig-k">Cluster size</div><div class="ig-v">${s.cluster_size||1}</div></div>
+    </div>
+
+    <div class="detail-panels">
+      <div class="panel">
+        <div class="panel-hd q1">Q1 · Signal Score = ${score}</div>
+        <div class="bars">${bars}</div>
+      </div>
+      <div class="panel">
+        <div class="panel-hd q2">Q2 · Execution Readiness</div>
+        <div class="exec-badges">${allBadges}</div>
+        <div style="margin-top:10px;padding-top:8px;border-top:1px solid var(--ln)">
+          <span class="ready ${rCls}" style="font-size:10px">${rdy}</span>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-hd q3">Q3 · Options Strategy</div>
+        <div class="strat-rows">${stratRows}</div>
+      </div>
+    </div>
+
+    <div class="notes">${notesHTML}</div>
+
+    <div class="action-row">
+      <a href="https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&type=4&dateb=&owner=include&count=10&search_text=${encodeURIComponent(s.company||'')}" target="_blank" style="text-decoration:none">
+        <button class="btn-sm" onclick="event.stopPropagation()">EDGAR ↗</button>
+      </a>
+      <a href="https://finance.yahoo.com/quote/${s.ticker||''}" target="_blank" style="text-decoration:none">
+        <button class="btn-sm" onclick="event.stopPropagation()">Yahoo ↗</button>
+      </a>
+      <a href="https://www.barchart.com/stocks/quotes/${s.ticker||''}/options" target="_blank" style="text-decoration:none">
+        <button class="btn-sm" onclick="event.stopPropagation()">Options Chain ↗</button>
+      </a>
+      <a href="https://finviz.com/quote.ashx?t=${s.ticker||''}" target="_blank" style="text-decoration:none">
+        <button class="btn-sm" onclick="event.stopPropagation()">Finviz ↗</button>
+      </a>
+    </div>
+  </div>
+</div>`;
+}
+
+function execBadge(b) {
+  if (!b || !b.label || b.label === '—') return '';
+  const cc = b.color==='green'?'xb-gn':b.color==='amber'?'xb-am':b.color==='red'?'xb-rd':b.color==='blue'?'xb-bl':'xb-dim';
+  return `<span class="xbadge ${cc}" style="font-size:7px" title="${escHtml(b.note||'')}">${b.label}</span>`;
+}
+
+function tog(i) { document.getElementById('c'+i)?.classList.toggle('open'); }
+
+function escHtml(s) { return s.replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;'); }
+
+// ── Stats ─────────────────────────────────────────────────────────────────────
+function stats(sigs) {
+  document.getElementById('s-total').textContent  = sigs.length;
+  document.getElementById('s-strong').textContent = sigs.filter(s=>s.signal_label==='STRONG BUY').length;
+  document.getElementById('s-first').textContent  = sigs.filter(s=>s.opportunistic_label==='FIRST BUYER').length;
+  document.getElementById('s-enter').textContent  = sigs.filter(s=>s.execution?.readiness==='ENTER NOW').length;
+  document.getElementById('s-ready').textContent  = sigs.filter(s=>['READY','ENTER NOW'].includes(s.execution?.readiness||'')).length;
+  document.getElementById('s-block').textContent  = sigs.filter(s=>s.execution?.readiness==='DO NOT ENTER').length;
+}
+
+function setLoading() {
+  document.getElementById('list').innerHTML =
+    `<div class="loading"><div class="spin"></div><div style="font-family:var(--mono);font-size:10px;color:var(--t2)">Loading…</div></div>`;
+}
+
+function fmt(n) {
+  return n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e3?(n/1e3).toFixed(0)+'K':String(n);
+}
+
+// ── Demo signals ──────────────────────────────────────────────────────────────
+function demo() {
+  const mkE = (rdy,rc,tl,tc,tn,dl,dc,dn,tr,oi,sp) => ({
+    readiness:rdy, readiness_color:rc,
+    timing:{label:tl,color:tc,note:tn,id:tl.replace(/\s/g,'_').toUpperCase()},
+    drift:{label:dl,color:dc,note:dn,id:dl.split(' ')[0].toUpperCase()},
+    tradability:[{id:tr==='TRADEABLE'?'TRADEABLE':'NODATA',label:tr,
+      color:tr==='TRADEABLE'?'green':tr.includes('LOW')?'amber':'dim',note:''}],
+    options_chain:[{id:oi>200?'GOODOI':'LOWOI',label:oi>0?`OI=${oi}`:'NO DATA',
+      color:oi>200?'green':oi>0?'amber':'dim',note:''},
+      {id:sp<10?'CLEANSPR':'MODSPR',label:sp>0?`SPREAD ${sp}%`:'NO DATA',
+      color:sp>0&&sp<10?'green':sp>0?'amber':'dim',note:''}],
+  });
+
+  return [
+    {ticker:'GO',company:'Grocery Outlet Holding Corp.',signal_label:'STRONG BUY',signal_score:189,
+     score_breakdown:{rank:100,conviction:56,cluster:0,opportunistic:30,reversal:0,dir_bonus:0,filing_lag:3,plan_penalty:0,routine_pen:0},
+     insider:'Eric Lindberg',title:'CEO',transaction_value:1700000,shares:72400,price:23.48,
+     period:'2026-03-18',filed_at:'2026-03-20',opportunistic_label:'FIRST BUYER',cluster_size:1,prior_buy_count:0,
+     execution:mkE('ENTER NOW','green','OPTIMAL ENTRY','green','Day 2-5. Best window.','CLEAN +1.3%','green','Near insider price.','TRADEABLE',450,6),
+     strategy:{structure:'LONG CALLS / LEAPS',primary:'Buy OTM calls or LEAPS (IVR=28 — cheap)',delta:'0.35–0.45',expiry:'90–180 days',sizing:'2.0–6.0% (first-time buyer → size up)',entry_note:'Day 2-5 window active. Enter near $23.48.',exit_note:'50% at 100% gain. Trail rest with stop at breakeven.'},
+     analyst_notes:[{type:'GREEN',title:'FIRST-TIME BUYER',body:'Zero open-market purchases in 24 months. Harris #1 finding: first-time buyers carry the highest informational content.'}]},
+    {ticker:'AMR',company:'Alpha Metallurgical Resources',signal_label:'STRONG BUY',signal_score:196,
+     score_breakdown:{rank:100,conviction:36,cluster:35,opportunistic:22,reversal:0,dir_bonus:0,filing_lag:3,plan_penalty:0,routine_pen:0},
+     insider:'Chris Whitlatch',title:'CEO',transaction_value:492000,shares:2000,price:246,
+     period:'2026-03-17',filed_at:'2026-03-19',opportunistic_label:'RARE BUYER',cluster_size:3,prior_buy_count:1,
+     execution:mkE('ENTER NOW','green','OPTIMAL ENTRY','green','Day 2-5 window.','CLEAN +0.6%','green','Near insider price.','TRADEABLE',310,7.5),
+     strategy:{structure:'BULL CALL SPREAD',primary:'ATM call + sell 7-10% OTM (IVR=42 — elevated)',delta:'Long 0.45-0.55 / Short 0.20-0.30',expiry:'60-90 days',sizing:'2.0–6.0% (cluster 3+ → size up)',entry_note:'Day 2-5 optimal. Near insider price.',exit_note:'Close at 75% max profit.'},
+     analyst_notes:[{type:'GREEN',title:'CLUSTER BUY (3+)',body:'Three insiders. CEO + CFO + Director all buying AMR within 5 days. Highest-conviction multi-insider setup in the literature.'},{type:'GREEN',title:'RARE BUYER',body:'Only 1 prior purchase in 24 months. Opportunistic, not routine.'}]},
+    {ticker:'CRM',company:'Salesforce Inc.',signal_label:'STRONG BUY',signal_score:198,
+     score_breakdown:{rank:100,conviction:65,cluster:0,opportunistic:12,reversal:20,dir_bonus:0,filing_lag:1,plan_penalty:0,routine_pen:0},
+     insider:'Marc Benioff',title:'CEO',transaction_value:2850000,shares:10000,price:285,
+     period:'2026-03-19',filed_at:'2026-03-20',opportunistic_label:'OCCASIONAL',cluster_size:1,prior_buy_count:2,
+     execution:mkE('READY','blue','OPTIMAL ENTRY','green','Day 2-5 window.','MODERATE +2.6%','amber','Slight drift above insider price.','TRADEABLE',2100,3.5),
+     strategy:{structure:'LONG CALLS / LEAPS',primary:'Buy OTM calls (IVR=22 — very cheap)',delta:'0.35–0.45',expiry:'90–180 days',sizing:'2.0–5.0%',entry_note:'Optimal window but moderate drift. Consider limit near $285.',exit_note:'50% at 100% gain.'},
+     analyst_notes:[{type:'GREEN',title:'REVERSAL SIGNAL',body:'Buying follows a net-sell streak. Cohen, Malloy & Pomorski: highest single-insider conviction setup.'},{type:'AMBER',title:'MODERATE DRIFT +2.6%',body:'Stock slightly elevated above insider price. Still valid entry but consider a limit order rather than market.'}]},
+    {ticker:'WULF',company:'TeraWulf Inc.',signal_label:'BUY',signal_score:142,
+     score_breakdown:{rank:100,conviction:12,cluster:0,opportunistic:30,reversal:0,dir_bonus:0,filing_lag:0,plan_penalty:0,routine_pen:0},
+     insider:'Paul Prager',title:'CEO',transaction_value:25250,shares:25000,price:1.01,
+     period:'2026-03-22',filed_at:'2026-03-22',opportunistic_label:'FIRST BUYER',cluster_size:1,prior_buy_count:0,
+     execution:mkE('DO NOT ENTER','red','DAY 0 WAIT','red','Reactive pop in progress. Wait 24-48h.','CLEAN +0.0%','green','Near insider price.','LOW PRICE $1.01',80,22),
+     strategy:{structure:'NO TRADE',primary:'Wait for Day 2-5 window and resolve LOW PRICE / LOW OI flags',delta:'N/A',expiry:'N/A',sizing:'0.5-1% if entering later',entry_note:'DO NOT enter today. Day-0 pop + LOW PRICE + LOW OI = 3 execution blocks.',exit_note:'Define when re-evaluating at Day 2.'},
+     analyst_notes:[{type:'GREEN',title:'FIRST-TIME BUYER',body:'First open-market purchase. CEO conviction. But execution is blocked today — Day 0 + thin chain.'},{type:'RED',title:'EXECUTION BLOCKED',body:'Day-0 pop + stock below $10 + options OI=80 + spread 22%. Three execution flags. Revisit at Day 2.'}]},
+    {ticker:'TSLA',company:'Tesla Inc.',signal_label:'WATCH',signal_score:68,
+     score_breakdown:{rank:92,conviction:44,cluster:0,opportunistic:0,reversal:0,dir_bonus:0,filing_lag:1,plan_penalty:-60,routine_pen:-10},
+     insider:'Vaibhav Taneja',title:'CFO',transaction_value:540000,shares:3000,price:180,
+     period:'2026-03-19',filed_at:'2026-03-20',opportunistic_label:'ROUTINE',cluster_size:1,prior_buy_count:8,
+     execution:mkE('CAUTION','amber','VALID ENTRY','blue','Day 5. Noise cleared.','STRETCHED +4.8%','amber','Above insider price, borderline.','TRADEABLE',9800,2.1),
+     strategy:{structure:'MONITOR / SMALL DEFINED RISK',primary:'No immediate position. 10b5-1 plan severely discounts signal.',delta:'N/A',expiry:'N/A',sizing:'0.5% max, speculative only',entry_note:'Do not enter. Plan detected + routine buyer + drift elevated.',exit_note:'Cut at 30% premium loss if entering.'},
+     analyst_notes:[{type:'RED',title:'10b5-1 PLAN — DISCARD',body:'Pre-scheduled trading plan in footnotes. Harris explicitly discounts these. Decision was made weeks ago.'},{type:'AMBER',title:'ROUTINE BUYER',body:'8 prior purchases in 24 months. Periodic buyer. No informational edge from frequency alone.'}]},
+  ];
+}
+
+// ── Boot ──────────────────────────────────────────────────────────────────────
+window.addEventListener('DOMContentLoaded', async () => {
+  const j = await tryJSON('signals_v3.json') || await tryJSON('signals.json');
+  if (j) {
+    allSignals = j;
+    srcLabel = `<span class="ok">✓ ${j.length} signals from signals_v3.json</span>`;
+  } else {
+    allSignals = demo();
+    srcLabel = `<span class="warn">Demo — run: python run_v3.py --dry-run --output signals_v3.json</span>`;
+  }
+  applyFilters();
+});
+</script>
+</body>
+</html>
